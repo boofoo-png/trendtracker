@@ -15,7 +15,7 @@
 /* TODO: one class per variant you pass in, e.g. */
 .default {
     box-sizing: border-box;
-     /* placeholder so the class exists. Replace me */
+    background-color: #d6fb00;
 }
 
 .success {
