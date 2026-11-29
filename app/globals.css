@@ -15,7 +15,7 @@
   --color-lime-400: #ddfe56; /* = sense-lime */
   --color-coral-400: #ff7f7f;
   --color-amber-300: #f5c66b;
-  --color-ink-500: #5f706e; /* muted text */
+  --color-ink-500: #4b5d60; /* muted text (darker, easier to read) */
   --color-surface: rgb(246 248 237 / 0.95);
 
   --font-sans: var(--font-montserrat);
@@ -32,4 +32,10 @@ body {
     linear-gradient(104deg, #527d51 0%, #03525e 47%, #b9db59 100%) fixed;
   background-attachment: fixed;
   font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Competitor comparison: numbers fade in when you switch campaigns. */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }

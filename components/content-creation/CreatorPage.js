@@ -1,15 +1,21 @@
 "use client";
 
-// One Content Creation screen (Social Post, Video, Blog, Ad Copy, Edit Posts,
-// Improve Copy, Repurpose, Upload). Layout follows the Figma Make app; results
+// One Content Creation screen (Write a new post, Video, Blog, Ad Copy, Improve your
+// writing); "Adapt for other platforms" opens under the result. Layout follows the Figma Make app; results
 // are written by Gemini via the generateContent server action.
 
-import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { clearDraft, loadDraft, saveDraft } from "@/lib/creatorDraft";
+import { useAccount } from "@/lib/account";
 import { generateContent } from "@/app/(dashboard)/content-creation/actions";
 import { CONTENT_KINDS, FIELD_OPTIONS as O } from "@/lib/contentKinds";
-import { clearContentTrend, loadContentTrend } from "@/lib/contentTrend";
+import { clearContentTrend, loadContentTrend, saveContentTrend } from "@/lib/contentTrend";
+import TrendSlot from "./TrendSlot";
+import AddToCalendar from "./AddToCalendar";
+import { AdaptPanel } from "./AdaptPanel";
 import { useBusiness } from "@/lib/settings";
-import { listSaved, saveItem } from "@/lib/savedContent";
+import { saveItem } from "@/lib/savedContent";
 import {
   Alternatives,
   ChoiceGrid,
@@ -25,23 +31,20 @@ import {
   ResultActions,
   Section,
   Select,
-  SelectedTrendBadge,
   Tabs,
   Tags,
   TextArea,
   TextInput,
   UploadZone,
+  UPLOAD_HINT,
 } from "./ui";
 
 const DEFAULTS = {
   social: { goal: "Awareness", tone: "Professional", idea: "" },
   video: { platform: "Instagram", goal: "Awareness", format: "Short-form", duration: "15 seconds", idea: "" },
-  blog: { tone: "Professional", idea: "" },
-  ad: { product: "", adGoal: "Awareness", adFormat: "Image Ad", idea: "" },
-  edit: { post: "", change: "", instructions: "" },
-  improve: { contentType: "Caption", text: "", improve: "", instructions: "" },
-  repurpose: { source: "", platforms: ["Instagram", "Blog"], instructions: "" },
-  upload: { fileText: "", focus: "Edit", instructions: "" },
+  blog: { tone: "Professional", blogLength: "Medium (about 900 words)", blogGoal: "Explain or teach", blogAudience: "", idea: "" },
+  ad: { product: "", adPlatform: "Instagram", adGoal: "Awareness", adFormat: "Image Ad", idea: "" },
+  improve: { text: "", writingType: "Social post", intent: "Improve it", instructions: "" },
 };
 
 const ideaFromTrend = (t) =>
@@ -51,6 +54,18 @@ const ideaFromTrend = (t) =>
 
 // ---------- Forms ----------
 
+const INTENT_ICON = { "Improve it": "sparkles", "Rewrite it": "repeat", "Summarize it": "content", "Get feedback": "message" };
+const INSTRUCTIONS_PLACEHOLDER = {
+  "Improve it": "e.g. Make it more engaging and end with a clear next step.",
+  "Rewrite it": "e.g. Make it playful and shorter, for a younger audience.",
+  "Summarize it": "e.g. Focus on anything about pricing or dates.",
+  "Get feedback": "e.g. Will this convince small business owners to sign up?",
+};
+/** The button label follows the chosen intent. */
+export const improveButtonLabel = (intent) =>
+  ({ "Rewrite it": "Rewrite with AI", "Summarize it": "Summarize with AI", "Get feedback": "Get feedback" })[intent] ??
+  "Improve with AI";
+
 function Form({ kind, f, set }) {
   const ideaPlaceholder = "e.g. A practical story showing how our product saves time for busy teams.";
   const idea = (label = "Describe your idea") => (
@@ -59,13 +74,15 @@ function Form({ kind, f, set }) {
 
   switch (kind) {
     case "social":
+      // Starts from scratch; existing writing belongs in "Improve a post, ad or document".
       return (
         <>
-          <UploadZone
-            label="Upload your post"
-            hint="An existing draft as a text file (optional)"
-            onText={(text) => set("idea")(text)}
-          />
+          <p className="mb-[18px] rounded-[10px] bg-sense-blue/5 px-3 py-2.5 text-xs text-[#3d5053]">
+            Already have a post written?{" "}
+            <Link href="/content-creation/improve" className="font-bold text-sense-blue underline">
+              Improve it instead →
+            </Link>
+          </p>
           <Select label="Content Goal" value={f.goal} options={O.goal} onChange={set("goal")} />
           <Select label="Tone of voice" value={f.tone} options={O.tone} onChange={set("tone")} />
           {idea()}
@@ -85,6 +102,14 @@ function Form({ kind, f, set }) {
       return (
         <>
           <Select label="Tone of voice" value={f.tone} options={O.tone} onChange={set("tone")} />
+          <Select label="Length" value={f.blogLength} options={O.blogLength} onChange={set("blogLength")} />
+          <Select label="Goal" value={f.blogGoal} options={O.blogGoal} onChange={set("blogGoal")} />
+          <TextInput
+            label="Who it's for (optional)"
+            value={f.blogAudience}
+            onChange={set("blogAudience")}
+            placeholder="e.g. First-time customers, local families, other businesses"
+          />
           {idea("Describe your topic")}
         </>
       );
@@ -97,83 +122,36 @@ function Form({ kind, f, set }) {
             onChange={set("product")}
             placeholder="e.g. Our new spring collection"
           />
+          <Select label="Where will the ad run?" value={f.adPlatform} options={O.adPlatform} onChange={set("adPlatform")} />
           <Select label="Campaign Goal" value={f.adGoal} options={O.adGoal} onChange={set("adGoal")} />
           <Select label="Ad Format" value={f.adFormat} options={O.adFormat} onChange={set("adFormat")} />
           {idea("Key message (optional)")}
         </>
       );
-    case "edit":
-      return (
-        <>
-          <UploadZone label="Upload your post" hint="Caption or draft as a text file" onText={(text) => set("post")(text)} />
-          <TextArea label="Your post" value={f.post} onChange={set("post")} placeholder="Paste the post you want to edit." />
-          <TextArea
-            label="What would you like to change?"
-            value={f.change}
-            onChange={set("change")}
-            placeholder="Make this post more engaging and clearer while keeping the professional tone."
-            rows={3}
-          />
-          <TextArea
-            label="Specific instructions (optional)"
-            value={f.instructions}
-            onChange={set("instructions")}
-            placeholder="Add one detail about the customer experience and end with a direct next step."
-            rows={3}
-          />
-        </>
-      );
     case "improve":
       return (
         <>
-          <Select label="Content type" value={f.contentType} options={O.contentType} onChange={set("contentType")} />
-          <TextArea label="Your text" value={f.text} onChange={set("text")} placeholder="Paste the text to improve." />
+          <UploadZone label="Upload a file" hint={UPLOAD_HINT} onText={(text) => set("text")(text)} />
           <TextArea
-            label="What would you like to improve?"
-            value={f.improve}
-            onChange={set("improve")}
-            placeholder="Make it more engaging, persuasive, and specific."
-            rows={3}
+            label="Or paste your text"
+            value={f.text}
+            onChange={set("text")}
+            placeholder="Paste a post, ad, email, web page or any document."
+            rows={6}
           />
-          <TextArea
-            label="Additional instructions (optional)"
-            value={f.instructions}
-            onChange={set("instructions")}
-            placeholder="Keep the copy concise and professional."
-            rows={3}
-          />
-        </>
-      );
-    case "repurpose":
-      return <RepurposeForm f={f} set={set} />;
-    case "upload":
-      return (
-        <>
-          <UploadZone
-            large
-            label="Upload your file"
-            hint="TXT, MD, CSV or HTML up to 1 MB"
-            onText={(text) => set("fileText")(text)}
-          />
-          <TextArea
-            label="Or paste the content"
-            value={f.fileText}
-            onChange={set("fileText")}
-            placeholder="The document text appears here after upload."
-            rows={4}
-          />
+          <Select label="What is it?" value={f.writingType} options={O.writingType} onChange={set("writingType")} />
           <ChoiceGrid
-            label="What would you like us to focus on?"
-            options={O.focus}
-            value={f.focus}
-            onChange={set("focus")}
-            icon={(o) => (o === "Insights" ? "sparkles" : o === "Rewrite" ? "repeat" : "edit")}
+            label="What do you want?"
+            options={O.intent}
+            value={f.intent}
+            onChange={set("intent")}
+            icon={(o) => INTENT_ICON[o]}
           />
           <TextArea
-            label="Specific instructions (optional)"
+            label="Anything specific? (optional)"
             value={f.instructions}
             onChange={set("instructions")}
-            placeholder="Identify the strongest message and recommend practical improvements."
+            placeholder={INSTRUCTIONS_PLACEHOLDER[f.intent]}
             rows={3}
           />
         </>
@@ -181,53 +159,6 @@ function Form({ kind, f, set }) {
     default:
       return null;
   }
-}
-
-function RepurposeForm({ f, set }) {
-  const [saved, setSaved] = useState([]);
-  useEffect(() => {
-    // localStorage is only available after mount.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSaved(listSaved());
-  }, []);
-
-  return (
-    <>
-      <Field label="Select saved content">
-        <select
-          value=""
-          onChange={(e) => {
-            const item = saved.find((i) => i.id === e.target.value);
-            if (item) set("source")(item.text);
-          }}
-          className="min-h-10 w-full cursor-pointer rounded-[9px] border border-sense-blue/20 bg-white/65 px-3 py-[9px] text-xs text-sense-navy outline-none focus:border-sense-blue"
-        >
-          <option value="">{saved.length ? "Choose from My Content" : "No saved content yet"}</option>
-          {saved.map((i) => (
-            <option key={i.id} value={i.id}>
-              {i.type}: {i.title}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <TextArea label="Paste your content" value={f.source} onChange={set("source")} placeholder="Paste the content to repurpose." />
-      <ChoiceGrid
-        multiple
-        label="Repurpose for"
-        options={O.platforms}
-        value={f.platforms}
-        onChange={set("platforms")}
-        icon={(o) => (o === "Blog" ? "content" : "message")}
-      />
-      <TextArea
-        label="Additional instructions (optional)"
-        value={f.instructions}
-        onChange={set("instructions")}
-        placeholder="Make each version native to its platform."
-        rows={3}
-      />
-    </>
-  );
 }
 
 // ---------- Results ----------
@@ -305,92 +236,75 @@ function Result({ kind, r, f }) {
           </div>
         </>
       );
-    case "edit":
+    case "improve":
+      return <ImproveResult r={r} />;
+    default:
+      return null;
+  }
+}
+
+/** "Improve a post, ad or document" results, laid out by mode (see lib/gemini/content.js). */
+function ImproveResult({ r }) {
+  switch (r.mode) {
+    case "improvePost":
       return (
         <>
-          <Section label="Enhanced Caption">
+          <Section label="Improved post">
             <CopyBlock lead={r.hook} paragraphs={[r.caption]} />
           </Section>
-          <Section label="Alternative Options">
+          <Section label="Other versions">
             <Alternatives items={r.alternatives ?? []} />
           </Section>
-          <Section label="Visual Suggestions (optional)">
+          <Section label="Visual suggestions (optional)">
             <NumberedList items={r.visualSuggestions ?? []} />
           </Section>
-          <Section label="Suggested Hashtags (optional)">
+          <Section label="Suggested hashtags (optional)">
             <Tags items={r.hashtags ?? []} hash />
           </Section>
         </>
       );
-    case "improve":
+    case "summarize":
       return (
         <>
-          <Section label="Improved Version">
+          <Section label="Summary">
+            <CopyBlock paragraphs={[r.summary]} />
+          </Section>
+          <Section label="Key takeaways">
+            <NumberedList items={r.takeaways ?? []} />
+          </Section>
+          <Section label="Suggested next steps">
+            <Alternatives items={r.suggestedActions ?? []} />
+          </Section>
+        </>
+      );
+    case "feedback":
+      return (
+        <>
+          <Section label="Feedback">
+            <CopyBlock lead={r.summary} paragraphs={(r.feedback ?? "").split(/\n{2,}/).filter(Boolean)} />
+          </Section>
+          <Section label="What works">
+            <NumberedList items={r.strengths ?? []} />
+          </Section>
+          <Section label="What to fix">
+            <Alternatives items={r.suggestedActions ?? []} />
+          </Section>
+        </>
+      );
+    default:
+      return (
+        <>
+          <Section label="New version">
             <CopyBlock paragraphs={[r.improved]} />
           </Section>
-          <Section label="Alternative Options">
+          <Section label="Other versions">
             <Alternatives items={r.alternatives ?? []} />
           </Section>
-          <Section label="Key Improvements">
+          <Section label="What changed">
             <NumberedList items={r.keyImprovements ?? []} />
           </Section>
         </>
       );
-    case "repurpose": {
-      const versions = r.versions ?? [];
-      const current = versions.find((v) => v.platform === tab) ?? versions[0];
-      if (!current) return <EmptyState>No versions came back. Try regenerating.</EmptyState>;
-      return (
-        <>
-          <Tabs tabs={versions.map((v) => v.platform)} active={current.platform} onChange={setTab} />
-          <Section label={`${current.platform} ${current.platform === "Blog" ? "Draft" : "Caption"}`}>
-            <CopyBlock paragraphs={[current.text]} />
-          </Section>
-          {current.hashtags?.length > 0 && (
-            <Section label="Suggested Hashtags (optional)">
-              <Tags items={current.hashtags} hash />
-            </Section>
-          )}
-          <Section label="Key adjustments">
-            <NumberedList items={current.adjustments ?? []} />
-          </Section>
-        </>
-      );
-    }
-    case "upload": {
-      const active = tab ?? "Result";
-      return (
-        <>
-          <Tabs tabs={["Result", "Summary", "File preview"]} active={active} onChange={setTab} />
-          <p className="-mt-2 mb-3.5 text-[11px] text-[#768285]">Analysis focus: {f.focus}</p>
-          {active === "Result" && (
-            <Section label={f.focus === "Insights" ? "Insights" : `${f.focus} result`}>
-              <CopyBlock paragraphs={[r.result]} />
-            </Section>
-          )}
-          {active === "Summary" && (
-            <Section label="Summary">
-              <CopyBlock paragraphs={[r.summary]} />
-            </Section>
-          )}
-          {active === "File preview" && (
-            <Section label="File preview">
-              <div className="max-h-[260px] overflow-y-auto rounded-[10px] border border-sense-blue/10 bg-white/70 p-[15px] text-[11px] leading-[1.55] whitespace-pre-line text-[#41585c]">
-                {f.fileText}
-              </div>
-            </Section>
-          )}
-          <Section label="Suggested Actions">
-            <Alternatives items={r.suggestedActions ?? []} />
-          </Section>
-          <Section label="Key Takeaways">
-            <NumberedList items={r.takeaways ?? []} />
-          </Section>
-        </>
-      );
-    }
-    default:
-      return null;
   }
 }
 
@@ -403,7 +317,6 @@ const tagLine = (tags) => (tags?.length ? [tags.map((t) => `#${t.replace(/^#/, "
 function toSaved(kind, r) {
   switch (kind) {
     case "social":
-    case "edit":
       return { title: r.hook, text: [r.hook, r.caption, ...tagLine(r.hashtags)].join("\n\n") };
     case "video":
       return {
@@ -421,20 +334,19 @@ function toSaved(kind, r) {
         text: [...lines("Headlines", r.headlines), ...lines("Copy", r.copy), `CTAs: ${(r.ctas ?? []).join(", ")}`].join("\n"),
       };
     case "improve":
+      if (r.mode === "improvePost") return { title: r.hook, text: [r.hook, r.caption, ...tagLine(r.hashtags)].join("\n\n") };
+      if (r.mode === "summarize") return { title: r.summary, text: [r.summary, "", ...lines("Key takeaways", r.takeaways)].join("\n") };
+      if (r.mode === "feedback") return { title: `Feedback: ${r.summary}`, text: [r.feedback, "", ...lines("What works", r.strengths), ...lines("What to fix", (r.suggestedActions ?? []).map((a) => `${a.label}: ${a.text}`))].join("\n") };
       return { title: r.improved, text: r.improved };
-    case "repurpose":
-      return {
-        title: r.versions?.[0]?.text,
-        text: (r.versions ?? []).map((v) => [`[${v.platform}]`, v.text, ...tagLine(v.hashtags)].join("\n")).join("\n\n"),
-      };
-    case "upload":
-      return { title: r.summary, text: [r.result, "", `Summary: ${r.summary}`].join("\n") };
     default:
       return { title: "", text: "" };
   }
 }
 
 // ---------- Page ----------
+
+// Results that make sense to turn into posts for other platforms.
+const ADAPTABLE = new Set(["social", "blog", "ad", "improve"]);
 
 export default function CreatorPage({ kind }) {
   const meta = CONTENT_KINDS[kind];
@@ -445,7 +357,53 @@ export default function CreatorPage({ kind }) {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [savedId, setSavedId] = useState(null);
+  const [generatedAt, setGeneratedAt] = useState(null);
+  const [restored, setRestored] = useState(false); // result came back from an earlier visit
+  const [adapting, setAdapting] = useState(false); // "Adapt for other platforms" panel open
   const [pending, startTransition] = useTransition();
+  const { workspaceId } = useAccount();
+  const restoreChecked = useRef(false);
+
+  // Bring back the last result on this screen, so leaving the page doesn't lose it.
+  useEffect(() => {
+    if (!workspaceId || restoreChecked.current) return;
+    restoreChecked.current = true;
+    const draft = loadDraft(workspaceId, kind);
+    if (!draft) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setFields({ ...DEFAULTS[kind], ...draft.fields });
+    setResult(draft.result);
+    setSavedId(draft.savedId ?? null);
+    setGeneratedAt(draft.at);
+    setRestored(true);
+  }, [workspaceId, kind]);
+
+  // Keep the draft up to date: the latest result, what was typed, and whether it's saved.
+  useEffect(() => {
+    if (result && generatedAt) saveDraft(workspaceId, kind, { fields, result, savedId, at: generatedAt });
+  }, [workspaceId, kind, fields, result, savedId, generatedAt]);
+
+  // Reloading or closing the tab with an unsaved result: ask first.
+  useEffect(() => {
+    if (!result || savedId) return;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [result, savedId]);
+
+  const startOver = () => {
+    clearDraft(workspaceId, kind);
+    setResult(null);
+    setSavedId(null);
+    setGeneratedAt(null);
+    setRestored(false);
+    setAdapting(false);
+    setError(null);
+    setFields(DEFAULTS[kind]);
+  };
 
   useEffect(() => {
     const t = loadContentTrend(`/content-creation/${kind}`);
@@ -463,6 +421,25 @@ export default function CreatorPage({ kind }) {
 
   const set = (key) => (value) => setFields((f) => ({ ...f, [key]: value }));
 
+  // Remove, undo or pick a trend. The idea is filled in from the trend unless the
+  // user has written their own.
+  const changeTrend = (next) => {
+    const path = `/content-creation/${kind}`;
+    if (!next) {
+      clearContentTrend();
+      setTrend(null);
+      return;
+    }
+    const entry = { ...next, source: next.source ?? "trend", returnTo: next.returnTo ?? trend?.returnTo ?? null };
+    saveContentTrend(entry, { source: entry.source, path, returnTo: entry.returnTo });
+    setFields((f) => ({
+      ...f,
+      ...("idea" in f && (!f.idea || (trend && f.idea === ideaFromTrend(trend))) ? { idea: ideaFromTrend(entry) } : {}),
+      ...(kind === "video" && O.platform.includes(entry.platform) ? { platform: entry.platform } : {}),
+    }));
+    setTrend(entry);
+  };
+
   const run = () => {
     setError(null);
     startTransition(async () => {
@@ -470,10 +447,15 @@ export default function CreatorPage({ kind }) {
       if (res.error) return setError(res.error);
       setResult(res.result);
       setSavedId(null);
+      setAdapting(false);
+      setGeneratedAt(Date.now());
+      setRestored(false);
     });
   };
 
+  /** Saves the result to My Content (once); returns its id, or null if it couldn't. */
   const save = () => {
+    if (savedId) return savedId;
     const { title, text } = toSaved(kind, result);
     const entry = saveItem({
       kind,
@@ -483,8 +465,12 @@ export default function CreatorPage({ kind }) {
       trend: trend?.name ?? null,
     });
     if (entry) setSavedId(entry.id);
-    else setError("Couldn't save: your browser blocked local storage.");
+    else setError("Couldn't save: your account is still loading. Try again in a moment.");
+    return entry?.id ?? null;
   };
+
+  // The result as plain text (what Save, Adapt and Add to calendar use).
+  const asText = result ? toSaved(kind, result) : null;
 
   return (
     <div className="w-full">
@@ -494,19 +480,15 @@ export default function CreatorPage({ kind }) {
         <Panel>
           <PanelLabel
             aside={
-              trend && (
-                <SelectedTrendBadge
-                  trend={trend}
-                  onClear={() => {
-                    clearContentTrend();
-                    setTrend(null);
-                  }}
-                />
-              )
+              <TrendSlot trend={trend} onChange={changeTrend} />
             }
           >{meta.inputLabel}</PanelLabel>
           <Form kind={kind} f={fields} set={set} />
-          <GenerateButton label={meta.generateLabel} pending={pending} onClick={run} />
+          <GenerateButton
+            label={kind === "improve" ? improveButtonLabel(fields.intent) : meta.generateLabel}
+            pending={pending}
+            onClick={run}
+          />
         </Panel>
 
         <Panel className="lg:min-h-[560px]">
@@ -520,14 +502,47 @@ export default function CreatorPage({ kind }) {
             <LoadingState />
           ) : result ? (
             <div className={`flex flex-1 flex-col ${pending ? "opacity-50" : ""}`} aria-busy={pending}>
+              {restored && generatedAt && (
+                <p className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sense-blue/[0.06] px-3 py-2 text-xs text-[#3d5053]">
+                  <span>
+                    Your last result from{" "}
+                    {new Date(generatedAt).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                    {savedId ? " · saved to My Content" : " · not saved yet"}
+                  </span>
+                  <button type="button" onClick={startOver} className="cursor-pointer font-bold text-sense-blue underline">
+                    Start over
+                  </button>
+                </p>
+              )}
               <Result kind={kind} r={result} f={fields} />
               <ResultActions
                 onRegenerate={run}
-                onSave={save}
+                onSave={() => save()}
+                onAdapt={
+                  ADAPTABLE.has(kind) && !["summarize", "feedback"].includes(result.mode)
+                    ? () => setAdapting((open) => !open)
+                    : undefined
+                }
+                extra={
+                  // Anything you could post; not summaries or feedback.
+                  !["summarize", "feedback"].includes(result.mode) && (
+                    <AddToCalendar
+                      key={generatedAt}
+                      title={asText.title ?? meta.card}
+                      text={asText.text}
+                      // Scheduling keeps it: it's saved to My Content too, linked to the calendar post.
+                      getSavedId={save}
+                    />
+                  )
+                }
                 saved={Boolean(savedId)}
                 pending={pending}
-                saveLabel={kind === "repurpose" ? "Save Version" : kind === "ad" || kind === "upload" ? "Save Content" : kind === "edit" || kind === "improve" ? "Save Changes" : "Save"}
+                saveLabel="Save"
               />
+              {adapting && (
+                // Right under the post: no page change. A new result closes it (key).
+                <AdaptPanel key={generatedAt} source={asText.text} onClose={() => setAdapting(false)} className="mt-4" />
+              )}
             </div>
           ) : (
             <EmptyState />

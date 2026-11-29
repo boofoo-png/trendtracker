@@ -1,7 +1,6 @@
-import CreatorPage from "@/components/content-creation/CreatorPage";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Edit Posts · SixthSense" };
-
+// Merged into "Improve a post, ad or document"; old links and bookmarks land there.
 export default function Page() {
-  return <CreatorPage kind="edit" />;
+  redirect("/content-creation/improve");
 }

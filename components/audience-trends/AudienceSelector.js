@@ -2,15 +2,12 @@
 
 import { useId, useState, useTransition } from "react";
 import Card from "@/components/ui/Card";
-import SegmentedControl from "@/components/ui/SegmentedControl";
 import { suggestAudiences } from "@/app/(dashboard)/audience-trends/actions";
 import { EST_COST_PER_POST, RESULTS_PER_HASHTAG } from "@/lib/apify/config";
 import TrendSearchPanel from "./TrendSearchPanel";
 import Skeleton from "@/components/ui/Skeleton";
 import { useBusiness } from "@/lib/settings";
 import { presetAudiences } from "@/lib/presetAudiences";
-
-const SOURCES = ["All platforms", "Instagram", "TikTok"];
 
 const norm = (s) => s.trim().toLowerCase();
 
@@ -45,8 +42,6 @@ export default function AudienceSelector({
   addAudience,
   removeAudience,
   toggleAudience,
-  source,
-  setSource,
   ...search
 }) {
   const listboxId = useId();
@@ -73,6 +68,7 @@ export default function AudienceSelector({
     addAudience(label);
     setQuery("");
     setActive(-1);
+    setOpen(false); // otherwise the list covers the chip that was just added
   };
 
   const onKeyDown = (e) => {
@@ -97,12 +93,13 @@ export default function AudienceSelector({
     <Card
       eyebrow="Choose an audience"
       title="Whose interests do you want to explore?"
-      aside={<p className="text-[11px] text-ink-500">Filters update the radar and trend list</p>}
+      aside={<p className="text-[13px] text-[#4b5d60]">Pick audiences, then press Find trends to search for them</p>}
     >
       {/* Search / add */}
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="relative flex-1">
-          <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-500">
+      {/* Phones: [field][+ Add] on one line (so the suggestion list never covers Add), AI below. */}
+      <div className="flex flex-wrap gap-2 sm:flex-nowrap">
+        <div className="relative min-w-0 flex-1">
+          <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#4b5d60]">
             ⌕
           </span>
           <input
@@ -124,7 +121,7 @@ export default function AudienceSelector({
             onFocus={() => setOpen(true)}
             onBlur={() => setTimeout(() => setOpen(false), 150)}
             onKeyDown={onKeyDown}
-            className="w-full rounded-[9px] border border-sense-blue/20 bg-white/65 text-sense-navy outline-none placeholder:text-[#8a9799] focus:border-sense-blue focus:shadow-[0_0_0_3px_rgba(29,73,144,0.1)] py-2.5 pl-9 pr-3 text-sm"
+            className="w-full rounded-[9px] border border-sense-blue/20 bg-white/65 text-sense-navy outline-none placeholder:text-[#6f7f82] focus:border-sense-blue focus:shadow-[0_0_0_3px_rgba(29,73,144,0.1)] py-2.5 pl-9 pr-3 text-sm"
           />
 
           {showList && (
@@ -144,14 +141,14 @@ export default function AudienceSelector({
                     add(opt.label);
                   }}
                   onMouseEnter={() => setActive(i)}
-                  className={`flex cursor-pointer items-center justify-between px-3 py-2 ${i === active ? "bg-sense-lime/50" : ""}`}
+                  className={`flex cursor-pointer items-center justify-between px-3 py-2 ${i === active ? "bg-sense-blue/10" : ""}`}
                 >
                   <span>{opt.label}</span>
-                  {opt.ai && <span className="text-[10px] text-ink-500">✦ Sense AI</span>}
+                  {opt.ai && <span className="text-xs text-[#4b5d60]">✦ Sense AI</span>}
                 </li>
               ))}
               {ai.loading && (
-                <li role="presentation" className="px-3 py-2 text-xs text-ink-500">
+                <li role="presentation" className="px-3 py-2 text-xs text-[#4b5d60]">
                   ✦ Finding related audiences…
                 </li>
               )}
@@ -159,6 +156,15 @@ export default function AudienceSelector({
           )}
         </div>
 
+        {/* "Add" saves what's typed (same as pressing Enter); AI suggestions need a few letters. */}
+        <button
+          type="button"
+          onClick={() => query.trim() && add(query)}
+          disabled={!query.trim()}
+          className="shrink-0 cursor-pointer rounded-[18px] bg-sense-blue px-5 py-2.5 text-xs font-bold text-paper transition-colors hover:bg-sense-blue/85 disabled:cursor-not-allowed disabled:bg-sense-blue/30"
+        >
+          + Add
+        </button>
         <button
           type="button"
           onClick={() => {
@@ -166,30 +172,34 @@ export default function AudienceSelector({
             setOpen(true);
           }}
           disabled={query.trim().length < 3 || ai.loading}
-          title="Ask Sense AI for related audiences (uses Gemini)"
-          className="cursor-pointer rounded-[18px] border border-sense-blue/20 bg-white/70 text-xs font-bold text-sense-blue transition-colors hover:bg-sense-blue/10 disabled:cursor-not-allowed disabled:opacity-50 px-4 py-2.5"
+          title={query.trim().length < 3 ? "Type at least 3 letters first" : "Sense AI suggests more specific audiences like the one you typed"}
+          className="w-full shrink-0 cursor-pointer rounded-[18px] border border-sense-blue/20 bg-white/70 text-xs font-bold text-sense-blue transition-colors hover:bg-sense-blue/10 disabled:cursor-not-allowed disabled:opacity-50 px-4 py-2.5 sm:w-auto"
         >
-          {ai.loading ? "✦ Thinking…" : "✦ Suggest with AI"}
-        </button>
-        <button
-          type="button"
-          onClick={() => query.trim() && add(query)}
-          disabled={!query.trim()}
-          className="cursor-pointer rounded-[18px] border border-sense-blue/20 bg-white/70 text-xs font-bold text-sense-blue transition-colors hover:bg-sense-blue/10 disabled:cursor-not-allowed disabled:opacity-50 px-4 py-2.5"
-        >
-          + Add custom audience
+          {ai.loading ? "✦ Finding…" : "✦ Find similar audiences"}
         </button>
       </div>
-      {ai.error && <p className="mt-1 text-[11px] text-ink-500">{ai.error}</p>}
+      <p className="mt-1.5 text-xs text-[#4b5d60]">
+        {query.trim().length === 0
+          ? "Type a group of people, like “coffee lovers”, then press Enter or Add."
+          : query.trim().length < 3
+            ? "Keep typing: Find similar audiences works after 3 letters."
+            : "Press Enter or Add to save it, or Find similar audiences for more ideas like it."}
+      </p>
+      {ai.error && <p className="mt-1 text-[13px] text-[#4b5d60]">{ai.error}</p>}
 
       {/* Saved audiences */}
       <div className="mt-4">
-        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider">
-          Saved to your profile{" "}
-          <span className="font-normal normal-case tracking-normal text-ink-500">
-            Select one or more audiences to compare their trends.
-          </span>
-        </p>
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <p className="text-xs">
+            <span className="font-semibold uppercase tracking-wider">Saved to your profile</span>{" "}
+            <span className="text-[#4b5d60]">Tap an audience to select it for your search.</span>
+          </p>
+          {savedAudiences.length > 0 && (
+            <p aria-live="polite" className="text-xs font-semibold text-sense-blue">
+              {selectedAudiences.length} of {savedAudiences.length} selected
+            </p>
+          )}
+        </div>
 
         {!audiencesLoaded ? (
           <div role="status" aria-label="Loading saved audiences" className="flex flex-wrap gap-2">
@@ -198,32 +208,52 @@ export default function AudienceSelector({
             ))}
           </div>
         ) : savedAudiences.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-sense-blue/25 px-4 py-4 text-center text-[11px] text-ink-500">
-            Search above or add your first custom audience. Until then, the tracker shows all live
+          <p className="rounded-xl border border-dashed border-sense-blue/25 px-4 py-4 text-center text-[13px] text-[#4b5d60]">
+            Search above or add your first custom audience. Until then, you&apos;ll see example
             trends.
           </p>
         ) : (
           <ul className="flex flex-wrap gap-2">
             {savedAudiences.map((name) => {
               const isSelected = selectedAudiences.includes(name);
+              // Looks like a checkbox chip: ○ / ✓ shows it can be picked; the × (behind a
+              // divider) is a separate "delete" button.
               return (
                 <li
                   key={name}
-                  className={`flex items-center rounded-full text-xs font-semibold transition-colors ${isSelected ? "bg-sense-blue text-paper" : "border border-sense-blue/20 bg-white/70 text-sense-blue"}`}
+                  className={`flex items-center rounded-full border-2 text-[13px] font-semibold shadow-[0_2px_0_rgba(0,31,62,0.12)] transition ${
+                    isSelected
+                      ? "border-sense-blue bg-sense-blue text-paper"
+                      : "border-sense-blue/30 bg-white text-sense-blue hover:border-sense-blue hover:bg-sense-blue/5"
+                  }`}
                 >
                   <button
                     type="button"
                     aria-pressed={isSelected}
                     onClick={() => toggleAudience(name)}
-                    className="py-1.5 pl-3 pr-1"
+                    title={isSelected ? "Selected. Tap to deselect" : "Tap to select"}
+                    className="flex cursor-pointer items-center gap-2 rounded-l-full py-1.5 pl-2 pr-3 outline-none focus-visible:ring-2 focus-visible:ring-sense-lime"
                   >
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-[18px] place-items-center rounded-full border-2 text-[13px] leading-none ${
+                        isSelected ? "border-paper bg-paper text-sense-blue" : "border-sense-blue/40"
+                      }`}
+                    >
+                      {isSelected ? "✓" : ""}
+                    </span>
                     {name}
                   </button>
                   <button
                     type="button"
-                    aria-label={`Remove ${name}`}
+                    aria-label={`Delete ${name}`}
+                    title={`Delete ${name}`}
                     onClick={() => removeAudience(name)}
-                    className="py-1.5 pl-1 pr-3 opacity-60 hover:opacity-100"
+                    className={`cursor-pointer self-stretch rounded-r-full border-l px-2.5 text-base leading-none transition ${
+                      isSelected
+                        ? "border-paper/30 text-paper/70 hover:bg-coral-400 hover:text-paper"
+                        : "border-sense-blue/20 text-sense-blue/50 hover:bg-coral-400/15 hover:text-coral-400"
+                    }`}
                   >
                     ×
                   </button>
@@ -233,7 +263,7 @@ export default function AudienceSelector({
           </ul>
         )}
 
-        <p className="mt-2 text-[11px] text-ink-500">Audiences are saved in this browser.</p>
+        <p className="mt-2 text-[13px] text-[#4b5d60]">Audiences are saved to your workspace.</p>
       </div>
 
       <TrendSearchPanel
@@ -242,16 +272,6 @@ export default function AudienceSelector({
         postsPerTag={RESULTS_PER_HASHTAG * Object.keys(EST_COST_PER_POST).length}
         {...search}
       />
-
-      {/* Filters */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-sense-blue/10 pt-4">
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-ink-500">
-            Source
-          </span>
-          <SegmentedControl label="Source" options={SOURCES} value={source} onChange={setSource} />
-        </div>
-      </div>
     </Card>
   );
 }

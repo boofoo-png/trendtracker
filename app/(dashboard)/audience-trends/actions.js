@@ -3,9 +3,16 @@
 // Every action here is triggered by an explicit button press in the UI.
 // Nothing runs on page load, typing, or selection.
 
-import { updateTag } from "next/cache";
-import { saveLatestResult, scrapeTrends } from "@/lib/apify/getTrends";
-import { MAX_HASHTAGS_PER_SEARCH, TRENDS_CACHE_TAG } from "@/lib/apify/config";
+import { scrapeTrends } from "@/lib/apify/getTrends";
+import { EST_COST_PER_POST, MAX_HASHTAGS_PER_SEARCH, RESULTS_PER_HASHTAG } from "@/lib/apify/config";
+import {
+  currentWorkspace,
+  failTrendSearch,
+  finishTrendSearch,
+  getLatestTrends,
+  getRunningSearch,
+  startTrendSearch,
+} from "@/lib/trendStore";
 import {
   getAudienceFit,
   getAudienceSuggestions,
@@ -31,7 +38,7 @@ const cleanTags = (list) =>
     ),
   ].slice(0, MAX_HASHTAGS_PER_SEARCH);
 
-/** "✦ Suggest with AI" button: related audience names. */
+/** "✦ Find similar audiences" button: related audience names. */
 // Each action takes `business`, the profile from Settings → Workspace (lib/business.js).
 
 export async function suggestAudiences(query, business) {
@@ -67,8 +74,20 @@ export async function runTrendSearch(audiences, hashtags, business) {
     return { trends: [], errors: ["Select an audience and at least one hashtag."] };
   }
 
+  const { supabase, userId, workspaceId } = await currentWorkspace();
+  if (!workspaceId) return { trends: [], errors: ["Sign in again to run a trend search."] };
+
+  // One search at a time per workspace, so a second tab or teammate can't pay twice.
+  const running = await getRunningSearch(supabase, workspaceId);
+  if (running) {
+    return { trends: [], running, errors: ["A trend search is already running. Its results will appear here when it finishes."] };
+  }
+
+  let searchId = null;
   try {
-    const { trends, updatedAt, errors } = await scrapeTrends(tags, businessKeywords(business));
+    const estCost = tags.length * RESULTS_PER_HASHTAG * Object.values(EST_COST_PER_POST).reduce((a, b) => a + b, 0);
+    searchId = await startTrendSearch({ workspaceId, userId, audiences: names, hashtags: tags, estCost: Number(estCost.toFixed(2)) });
+    const { trends, posts, updatedAt, errors } = await scrapeTrends(tags, businessKeywords(business));
 
     // Score fit for every audience in this search, so switching between them later is free.
     const audienceFit = {};
@@ -105,15 +124,25 @@ export async function runTrendSearch(audiences, hashtags, business) {
     };
 
     if (result.trends.length) {
-      await saveLatestResult({ ...result, errors: [] });
-      updateTag(TRENDS_CACHE_TAG);
+      // Saved to this workspace only; other accounts never see it.
+      await finishTrendSearch(searchId, { workspaceId, posts, trends: result.trends, errors, finishedAt: updatedAt });
     } else {
       result.errors.push("No trends found for these hashtags. Try different ones.");
+      await failTrendSearch(searchId, result.errors);
     }
     return result;
   } catch (err) {
+    if (searchId) await failTrendSearch(searchId, [err.message]).catch(() => {});
     return { trends: [], errors: [err.message] };
   }
+}
+
+/**
+ * Polled by the page while a search started elsewhere (another visit, tab or teammate)
+ * is still running: the latest results, with `running` set until it finishes.
+ */
+export async function checkTrendSearch() {
+  return getLatestTrends();
 }
 
 /** "✦ Generate campaign direction" button: Gemini writes a direction for one trend. */
@@ -143,17 +172,65 @@ export async function generateCampaignDirection(trend, audiences, focus, attempt
       }
     : null;
 
+  const names = cleanAudiences(audiences);
+  const tries = Math.max(0, Math.min(Number(attempt) || 0, 20));
+  let angle;
   try {
-    return {
-      angle: await getCampaignDirection(
-        summary,
-        cleanAudiences(audiences),
-        cleanFocus,
-        Math.max(0, Math.min(Number(attempt) || 0, 20)),
-        businessContext(business),
-      ),
-    };
+    angle = await getCampaignDirection(summary, names, cleanFocus, tries, businessContext(business));
   } catch (err) {
     return { error: err.message };
   }
+
+  // Keep it for this workspace so it's still there after a reload or on another device.
+  // A failed save doesn't hide the answer; it just won't be remembered.
+  let savedAt = null;
+  try {
+    const { supabase, userId, workspaceId } = await currentWorkspace();
+    if (workspaceId) {
+      const { data, error } = await supabase
+        .from("campaign_directions")
+        .insert({
+          workspace_id: workspaceId,
+          trend_key: str(trend.id, 120),
+          audiences: names,
+          focus: cleanFocus ?? { type: "General brand", name: "", details: "" },
+          attempt: tries,
+          result: angle,
+          created_by: userId,
+        })
+        .select("created_at")
+        .single();
+      if (error) console.error("Saving campaign direction failed:", error.message);
+      savedAt = data?.created_at ?? null;
+    }
+  } catch (err) {
+    console.error("Saving campaign direction failed:", err.message);
+  }
+  return { angle, savedAt };
+}
+
+/**
+ * Campaign directions saved in this workspace, newest first (the page keeps the newest
+ * per trend + audiences + focus), so generated ideas survive reloads.
+ */
+export async function getCampaignDirections() {
+  const { supabase, workspaceId } = await currentWorkspace();
+  if (!workspaceId) return { directions: [] };
+  const { data, error } = await supabase
+    .from("campaign_directions")
+    .select("trend_key, audiences, focus, attempt, result, created_at")
+    .eq("workspace_id", workspaceId)
+    .order("created_at", { ascending: false })
+    .limit(300);
+  if (error) return { directions: [], error: error.message };
+  return {
+    directions: data.map((r) => ({
+      trendKey: r.trend_key,
+      audiences: r.audiences ?? [],
+      focus: r.focus,
+      attempt: r.attempt,
+      angle: r.result,
+      savedAt: r.created_at,
+    })),
+  };
 }

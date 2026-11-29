@@ -8,9 +8,10 @@ import { CONTENT_KINDS, FIELD_OPTIONS } from "@/lib/contentKinds";
 import { businessContext } from "@/lib/business";
 import { briefProblem, cleanBrief } from "@/lib/campaignBrief";
 import { generateCampaignPlan } from "@/lib/gemini/campaignPlan";
+import { currentWorkspace, getLatestTrends } from "@/lib/trendStore";
 
 const NO_KEY = "AI features are off: add GEMINI_API_KEY to .env.local.";
-const LONG = new Set(["post", "text", "source", "fileText"]);
+const LONG = new Set(["text", "source"]);
 
 const str = (v, n) => String(v ?? "").replace(/\r/g, "").trim().slice(0, n);
 
@@ -25,7 +26,7 @@ function cleanFields(kind, fields) {
     } else if (options) {
       out[key] = options.includes(value) ? value : options[0];
     } else {
-      out[key] = str(value, LONG.has(key) ? (key === "fileText" ? 12000 : 4000) : 600);
+      out[key] = str(value, key === "text" ? 12000 : LONG.has(key) ? 4000 : 600);
     }
   }
   return out;
@@ -44,10 +45,8 @@ function cleanTrend(trend) {
 }
 
 const REQUIRED = {
-  edit: ["post", "Paste or upload the post to edit."],
-  improve: ["text", "Add the text to improve."],
-  repurpose: ["source", "Paste or pick the content to repurpose."],
-  upload: ["fileText", "Upload a text file or paste its content."],
+  improve: ["text", "Add your text first: upload a file or paste it in."],
+  repurpose: ["source", "Pick the content to adapt first."],
   ad: ["product", "Say what product or service the ad is for."],
 };
 
@@ -80,4 +79,22 @@ export async function generateCampaign(brief, trend, business) {
   } catch (err) {
     return { error: err.message || "Couldn't generate the campaign. Try again." };
   }
+}
+
+/**
+ * "+ Use a trend" picker: the workspace's latest trends (starred first), loaded when
+ * the picker opens. No AI and no scraping, just a read of saved results.
+ */
+export async function listPickerTrends() {
+  const { supabase, userId, workspaceId } = await currentWorkspace();
+  if (!workspaceId) return { trends: [], audiences: [] };
+  const [latest, stars] = await Promise.all([
+    getLatestTrends(),
+    supabase.from("watchlist").select("trend_key").eq("user_id", userId).eq("workspace_id", workspaceId),
+  ]);
+  const starred = new Set((stars.data ?? []).map((r) => r.trend_key));
+  const trends = latest.trends
+    .map((t) => ({ id: t.id, name: t.name, platform: t.platform, format: t.format, momentum: t.momentum, starred: starred.has(t.id) }))
+    .sort((a, b) => Number(b.starred) - Number(a.starred) || b.momentum - a.momentum);
+  return { trends, audiences: latest.audiences ?? [] };
 }
