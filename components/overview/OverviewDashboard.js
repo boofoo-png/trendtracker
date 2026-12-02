@@ -181,8 +181,9 @@ function LatestTrends({ data }) {
         <>
           <ul className="mt-4 grid gap-2">
             {data.trends.slice(0, 3).map((t) => (
-              <li key={`${t.platform}-${t.name}`} className="flex items-center justify-between gap-2">
-                <span className="min-w-0">
+              <li key={`${t.platform}-${t.name}`} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                {/* In a narrow card the badge drops below the name instead of spilling out. */}
+                <span className="min-w-0 grow basis-32">
                   <strong className="block truncate text-[13px]">{t.name}</strong>
                   <span className="text-xs text-[#4b5d60]">{t.platform} · momentum {t.momentum}</span>
                 </span>
