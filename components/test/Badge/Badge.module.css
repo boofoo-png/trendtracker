@@ -10,6 +10,10 @@
     font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #1f4a52
+;
 }
 
 /* TODO: one class per variant you pass in, e.g. */
@@ -18,10 +22,18 @@
     background-color: #d6fb00;
 }
 
-.success {
-    box-sizing: border-box; /* placeholder so the class exists. Replace me */
+.caution {
+    box-sizing: border-box;
+    background-color: #eec879;
 }
 
 .warning {
-    box-sizing: border-box; /* placeholder so the class exists. Replace me */
+    box-sizing: border-box;
+    background-color: #ff4f4f;
+}
+
+.disable {
+    box-sizing: border-box;
+    color: grey;
+    background-color: lightgray;
 }
