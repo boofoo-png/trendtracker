@@ -2,15 +2,64 @@
    .module.css file. Don't style a component's insides from here. */
 
 .page {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: max-width, margin: 0 auto, padding, background */
+    padding: 24px;
+    box-sizing: border-box;
 }
 
 .title {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
+    box-sizing: border-box; /* placeholder so the class exists. Replace me */
 }
 
 .section {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: spacing between sections, maybe a card look */
+    box-sizing: border-box; /* placeholder so the class exists. Replace me */
+    /* TODO: spacing between sections, maybe a card look */
+}
+
+.card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px;
+    width: fit-content;
+    max-width: 100%;
+    border-radius: 24px;
+    background-color: #f6f1de;
+    color: #1f4a52;
+}
+
+.label {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.item {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 10px;
+}
+
+.itemText {
+    min-width: 0;
+}
+.name {
+    margin: 0;
+    font-weight: 700;
+}
+
+.platform {
+    margin: 2px 0 0;
+    font-size: 13px;
+    opacity: 0.8;
 }
