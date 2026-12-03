@@ -15,59 +15,22 @@ import Badge from "@/components/test/Badge/Badge";
 import styles from "./template.module.css";
 
 export default function TemplatePage() {
-  return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>Component Template</h1>
-
-      {/* TODO: this is just a test bench. Replace it with your own layout
-          (header, cards, sidebar...) and use the components inside it. */}
-
-      <section className={styles.section}>
-        <h2>Badge</h2>
-        <Badge>Default</Badge>
-        <Badge variant="success">Trending</Badge>
-        <Badge variant="warning">Falling</Badge>
-      </section>
-
-      <section className={styles.section}>
-        <h2>Icon Buttons</h2>
-        <IconButton icon="edit" label="Edit" />
-        <IconButton icon="copy" label="Copy" />
-        <IconButton icon="trash" label="Delete" />
-      </section>
-
-      <section className={styles.section}>
-        <h2>Toggle</h2>
-        <Toggle label="Email alerts" />
-        <Toggle label="Weekly report" defaultChecked />
-      </section>
-
-      <section className={styles.section}>
-        <h2>Dropdown</h2>
-        <Dropdown label="Choose a platform" options={["Instagram", "TikTok", "LinkedIn"]} />
-      </section>
-
-      <section className={styles.section}>
-        <h2>Tabs</h2>
-        <Tabs
-          tabs={[
-            { id: "overview", label: "Overview", content: <p>Overview content</p> },
-            { id: "trends", label: "Trends", content: <p>Trends content</p> },
-            { id: "reports", label: "Reports", content: <p>Reports content</p> },
-          ]}
-        />
-      </section>
-
-      <section className={styles.section}>
-        <h2>Carousel</h2>
-        <Carousel
-          slides={[
-            <div key="1">Slide 1</div>,
-            <div key="2">Slide 2</div>,
-            <div key="3">Slide 3</div>,
-          ]}
-        />
-      </section>
-    </main>
-  );
+    return (
+        <main className={styles.page}>
+            <header className={styles.header}>
+                <Dropdown
+                    label='🔔'
+                    options={[
+                        "Notification 1",
+                        "Notification 2",
+                        "Notification 3",
+                    ]}
+                />
+                <Dropdown
+                    label='Sixth Sense'
+                    options={["Profile", "Settngs", "Log Out"]}
+                />
+            </header>
+        </main>
+    );
 }
