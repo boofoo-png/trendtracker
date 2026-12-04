@@ -1,0 +1,39 @@
+/* Badge styles. Class names here are local to this file.
+   In Badge.js you use them as styles.badge, styles.success, ... */
+
+.badge {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #1f4a52
+;
+}
+
+/* TODO: one class per variant you pass in, e.g. */
+.default {
+    box-sizing: border-box;
+    background-color: #d6fb00;
+}
+
+.caution {
+    box-sizing: border-box;
+    background-color: #eec879;
+}
+
+.warning {
+    box-sizing: border-box;
+    background-color: #ff4f4f;
+}
+
+.disable {
+    box-sizing: border-box;
+    color: grey;
+    background-color: lightgray;
+}
