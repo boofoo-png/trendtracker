@@ -3,7 +3,7 @@
 }
 
 .dropdown__button {
-    padding: 1rem 1.25rem; /* space inside the button */
+    padding: 10px 30px;
     border: 1px solid #f6f8ed;
     border-radius: 30px;
     background: transparent;
