@@ -4,6 +4,7 @@
 // the calendar is clicked; Done saves it to that date.
 
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { CHANNEL_CODES, channelsOf, toISODate } from "@/lib/calendar";
 import { POST_FORMATS, POST_TIMES } from "@/lib/calendarOptions";
 import { lockScroll } from "@/lib/scrollLock";
@@ -77,7 +78,9 @@ export default function PostEditor({ post, today, onSave, onClose, onDelete, onW
     if (fields) onSave(fields);
   };
 
-  return (
+  // Rendered into <body>: a card that moves on hover (transform) or blurs its
+  // background would otherwise trap this `fixed` pop-up inside itself.
+  return createPortal(
     <div className="fixed inset-0 z-50 grid place-items-center p-4">
       <button type="button" tabIndex={-1} aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-sense-navy/45 backdrop-blur-[2px]" />
       <form
@@ -211,6 +214,7 @@ export default function PostEditor({ post, today, onSave, onClose, onDelete, onW
           </div>
         </footer>
       </form>
-    </div>
+    </div>,
+    document.body,
   );
 }
