@@ -13,16 +13,14 @@ export default function Toggle({ label, defaultChecked = false, onChange }) {
 
     return (
         <button
-            type="button"
-            role="switch"
+            type='button'
+            role='switch'
+            aria-label={label}
             aria-checked={checked}
-            className={`${styles.toggle} ${checked ? styles.on : ""}`}
-            onClick={handleClick}
-        >
-            <span className={styles.track}>
-                <span className={styles.knob} />
-            </span>
-            <span className={styles.label}>{label}</span>
+            className={`${styles["c-toggle"]} ${checked ? styles["c-toggle--on"] : ""}`}
+            onClick={handleClick}>
+            <span className={styles["c-toggle__knob"]}></span>
+            <span>{checked ? "On" : "Off"}</span>
         </button>
     );
 }

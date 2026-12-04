@@ -1,24 +1,36 @@
-.toggle {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: lay out track + label in a row, reset button styles */
+.c-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 999px;
+    background-color: #d9e2cd;
+    color: #08243b;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    min-width: 85px;
+    flex-shrink: 0;
 }
 
-.track {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: pill shape (width ~44px, height ~24px, border-radius 999px) */
+.c-toggle__knob {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background-color: #f3f7eb;
 }
 
-.knob {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: circle inside the track. Add a transition so it slides. */
+.c-toggle--on {
+    background-color: #00515d;
+    color: white;
 }
 
-/* TODO: the "on" state. Move the knob and change the track colour.
-   Hint: you can target a child of a state class:  .on .knob { ... } */
-.on {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
+.c-toggle--on .c-toggle__knob {
+    background-color: #ddff50;
 }
 
-.label {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
+.c-toggle:focus-visible {
+    outline: 2px solid #00515d;
+    outline-offset: 3px;
 }
