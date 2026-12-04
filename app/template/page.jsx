@@ -11,63 +11,50 @@ import Toggle from "@/components/test/Toggle/Toggle";
 import Dropdown from "@/components/test/Dropdown/Dropdown";
 import Carousel from "@/components/test/Carousel/Carousel";
 import IconButton from "@/components/test/IconButton/IconButton";
-import Badge from "@/components/test/Badge/Badge";
+import Card from "/components/test/Badge/Card";
 import styles from "./template.module.css";
+
+const trends = [
+    {
+        name: "#digitalmarketing",
+        platform: "TikTok · momentum 78",
+        badge: "Act Now",
+    },
+    {
+        name: "#socialmediatips",
+        platform: "Instagram · momentum 60",
+        badge: "Use with care",
+        variant: "caution",
+    },
+    {
+        name: "#contentcreator",
+        platform: "Facebook · momentum 59",
+        badge: "Use with care",
+        variant: "caution",
+    },
+    {
+        name: "#marketingfails",
+        platform: "Facebook · momentum 47",
+        badge: "Falling",
+        variant: "warning",
+    },
+    {
+        name: "#marketingfordummies",
+        platform: "Facebook · momentum 42",
+        badge: "Skip",
+        variant: "disable",
+    },
+];
 
 export default function TemplatePage() {
     return (
         <main className={styles.page}>
             <section className={styles.section}>
-                <div className={styles.card}>
-                    <p className={styles.label}>Market Buzz</p>
-                    <h3 className={styles.title}>Trends to act on</h3>
-
-                    <div className={styles.item}>
-                        <div className={styles.itemText}>
-                            <p className={styles.name}>#digitalmarketing</p>
-                            <p className={styles.platform}>
-                                TikTok · momentum 78
-                            </p>
-                        </div>
-                        <Badge>Act Now</Badge>
-                    </div>
-                    <div className={styles.item}>
-                        <div className={styles.itemText}>
-                            <p className={styles.name}>#socialmediatips</p>
-                            <p className={styles.platform}>
-                                Instagram · momentum 60
-                            </p>
-                        </div>
-                        <Badge variant="caution">Use with care</Badge>
-                    </div>
-                    <div className={styles.item}>
-                        <div className={styles.itemText}>
-                            <p className={styles.name}>#contentcreator</p>
-                            <p className={styles.platform}>
-                                Facebook · momentum 59
-                            </p>
-                        </div>
-                        <Badge variant="caution">Use with care</Badge>
-                    </div>
-                    <div className={styles.item}>
-                        <div className={styles.itemText}>
-                            <p className={styles.name}>#marketingfails</p>
-                            <p className={styles.platform}>
-                                Facebook · momentum 47
-                            </p>
-                        </div>
-                        <Badge variant="warning">Falling</Badge>
-                    </div>
-                    <div className={styles.item}>
-                        <div className={styles.itemText}>
-                            <p className={styles.name}>#marketingfordummies</p>
-                            <p className={styles.platform}>
-                                Facebook · momentum 42
-                            </p>
-                        </div>
-                        <Badge variant="disable">Skip</Badge>
-                    </div>
-                </div>
+                <Card
+                    label="Market Buzz"
+                    title="Trends to act on"
+                    items={trends}
+                />
             </section>
         </main>
     );
