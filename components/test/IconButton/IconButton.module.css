@@ -1,27 +1,52 @@
 .button {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: square size, centre the icon, remove the default border, round corners */
+  /* Font style is only added IF the button style is used for general button and not for icon. 
+  Like "continue" button or "cancel" button, having words in them.*/
+  /* text-align: center;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 15px;
+  font-weight: bold; */
+
+  color: black;
+  background-color: transparent;
+  padding: 10px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 5px;
+  /* Added a z-index to ensure the button is above other elements.
+  The "Tab" component is made by another member (Runn) so I hve to put a z-index so my icon button is seen on top. */
+  z-index: 1;
 }
 
+/* button states */
 .button:hover {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO */
+  color: white;
+  background-color: #609165;
+  cursor: pointer;
 }
 
 .button:focus-visible {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: a visible outline for keyboard users. Don't remove it! */
+  color: #EAFFAB;
+  background-color: #03525E;
+  border: 1px solid #EAFFAB;
 }
 
-/* TODO: size variants */
+/* size variants */
 .sm {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
+  width: 32px;
+  height: 32px;
+  font-size: 11px;
 }
 
 .md {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
 }
 
 .lg {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
+  width: 48px;
+  height: 48px;
+  font-size: 24px;
 }
