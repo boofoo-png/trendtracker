@@ -1,23 +1,70 @@
-.tabs {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
+.box {
+  display: flex;
+  gap: 24px;
+  color: white;
+  min-height: 100vh;
 }
 
-.list {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: row of tabs, gap, maybe a bottom border */
+.sidebar {
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 290px;
+  padding: 100px 0 20px 15px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 0 24px 24px 0;
+}
+
+.brand{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.logo{
+  width: 60px;
+  height: 60px;
+}
+
+.heading{
+  font-size: 30px;
+  font-weight: bold;
+}
+
+.title{
+  padding-bottom: 20px;
+  color: rgb(219, 219, 219);
+  font-size: 15px;
 }
 
 .tab {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: reset button styles, padding, cursor */
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 12px 0 0 12px;
+  color: white;
+  font: inherit;
+  font-size: 20px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: rgba(24, 63, 49, 0.08);
+  border-radius: 20px 0px 0px 20px;
 }
 
 .active {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: how does the selected tab look? underline? filled background? */
+  background: rgba(24, 63, 49, 0.5);
+  border-radius: 20px 0px 0px 20px;
 }
 
 .panel {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: spacing under the tab row */
+  flex: 1;
+  padding: 16px;
 }
