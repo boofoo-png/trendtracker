@@ -11,31 +11,33 @@ export default function Tabs({ tabs = [], logo, heading, title }) {
   const active = tabs.find((t) => t.label === activeLabel);
 
   return (
+    //the big background
     <div className={styles.box}>
 
       <div className={styles.sidebar}>
         <div className={styles.brand}>
-              {logo && <img src={logo} alt="" className={styles.logo} />}
+              {logo && <img src={logo} alt="brand-logo" className={styles.logo} />}
               <p className={styles.heading}>{heading}</p>
         </div>
         <p className={styles.title}>{title}</p>
       
+        {/* map is look one by one in the array and turn each of them to a button */}
         {tabs.map((tab) => (
           <button
             key={tab.label}
             type="button"
             role="tab"
+            // screen reader will know if it's true or false
             aria-selected={tab.label === activeLabel}
             className={tab.label === activeLabel ? `${styles.tab} ${styles.active}` : styles.tab}
             onClick={() => setActiveLabel(tab.label)}
           >
-            {tab.icon}
             {tab.label}
           </button>
         ))}
       </div>
 
-      <div role="tabpanel" className={styles.panel}>
+      <div className={styles.panel}>
         {active?.content}
       </div>
     </div>
