@@ -26,26 +26,20 @@
   cursor: pointer;
 }
 
-.button:focus-visible {
-  color: #EAFFAB;
-  background-color: #03525E;
-  border: 1px solid #EAFFAB;
-}
-
 /* size variants */
-.sm {
+.button--small {
   width: 32px;
   height: 32px;
   font-size: 11px;
 }
 
-.md {
+.button--medium {
   width: 40px;
   height: 40px;
   font-size: 20px;
 }
 
-.lg {
+.button--large {
   width: 48px;
   height: 48px;
   font-size: 24px;

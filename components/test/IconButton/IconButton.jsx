@@ -18,7 +18,7 @@ export default function IconButton({ icon, label, onClick, size = "md", disabled
   return (
     <button
       type="button"
-      // the base style and its size like the medium button or the md in css
+      // the base style and its size like the medium button or the button--medium in css
       className={styles.button}
       onClick={handleClick}
       // An icon has no visible text, so screen readers need a label.
