@@ -6,7 +6,11 @@
 import styles from "./Badge.module.css";
 
 export default function Badge({ children, variant = "default" }) {
-  // TODO: combine the base class with a variant class.
-  // Hint: className={`${styles.badge} ${styles[variant]}`}
-  return <span className={styles.badge}>{children}</span>;
+    return (
+        <span
+            className={`${styles.badge} ${styles[variant] ?? styles.default}`}
+        >
+            {children}
+        </span>
+    );
 }
