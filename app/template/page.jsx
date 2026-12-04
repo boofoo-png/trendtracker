@@ -1,5 +1,6 @@
 import Dropdown from "@/components/test/Dropdown/Dropdown";
 import styles from "./template.module.css";
+import ContentCard from "@/components/test/ContentCard/Contentcard";
 
 // Creates the page template
 export default function TemplatePage() {
@@ -25,6 +26,21 @@ export default function TemplatePage() {
                 />
             </header>
             <h1>Sixth Sense</h1>
+            <div className={styles["page__cards"]}>
+                <ContentCard
+                    type='Blog'
+                    content='Here is where the blog summary goes'
+                    trend='Black Friday'
+                    date='2026-11-01'
+                />
+                {/*Using the same component for different content types on "My content page", different color and settings*/}
+                <ContentCard
+                    type='Campaign'
+                    content='Here is where the campaign summary goes'
+                    trend='BOGO'
+                    date='2026-12-01'
+                />
+            </div>
         </main>
     );
 }
