@@ -1,32 +1,30 @@
-import Tabs from "@/components/test/Tabs/Tabs";
+import Dropdown from "@/components/test/Dropdown/Dropdown";
+import styles from "./template.module.css";
 
-// make a variables for the list of the tab
-const myTabs = [
-  { label: "Overview", 
-    content: <p>Overview</p> },
-  { label: "Competitors", 
-    content: <p>Competitors</p> },
-  { label: "Audience", 
-    content: <p>Audience</p> },
-  { label: "Content Creation", 
-    content: <p>Content Creation</p> },
-  { label: "Content Calendar", 
-    content: <p>Content Calendar</p> },
-  { label: "Reports", 
-    content: <p>Reports</p> },
-];
-// label: name of the content
-// content: to show the result as a paragraph HTML tag
-
-
-// export a function that what will show on the page
+// Creates the page template
 export default function TemplatePage() {
-  return (
-        <Tabs
-          tabs={myTabs}
-          logo="/logo.png"
-          heading="Sixth Sense"
-          title="WORKSPACE"
-        />
-  );
+    return (
+        //main container for the page
+        <main className={styles.page}>
+            {/* Header that holds both dropdowns */}
+            <header className={styles.header}>
+                {/*First dropdown used for notifs, label and options are passed to dropdown.js */}
+                <Dropdown
+                    label='🔔'
+                    options={[
+                        "Weekly report is now ready to read",
+                        "@predis.ai just posted, see their post on IG",
+                        "Time to update your notification settings",
+                    ]}
+                />
+                {/*Reuses the same dropdown for account settings*/}
+                {/*Same component but with diff props*/}
+                <Dropdown
+                    label='Sixth Sense'
+                    options={["Profile", "Settings", "Log Out"]}
+                />
+            </header>
+            <h1>Sixth Sense</h1>
+        </main>
+    );
 }

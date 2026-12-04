@@ -1,18 +1,33 @@
 .dropdown {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: position: relative so the menu can sit under the trigger */
+    position: relative;
 }
 
-.trigger {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
+.dropdown__button {
+    padding: 10px 30px;
+    border: 1px solid #f6f8ed;
+    border-radius: 30px;
+    background: transparent;
+    color: #f6f8ed;
+    cursor: pointer;
 }
 
-.menu {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: position: absolute; top: 100%; remove list bullets; shadow; z-index */
+.dropdown__menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 200px;
+    padding: 0;
+    background: #f6f8ed;
+    border-radius: 12px;
 }
 
-.option {
-  box-sizing: border-box; /* placeholder so the class exists. Replace me */
-  /* TODO: full-width button, left-aligned text, hover state */
+.dropdown__option {
+    width: 100%;
+    border: none;
+    padding: 12px;
+    color: #03525e;
+}
+
+.dropdown__option:hover {
+    background: #eaffab;
 }
