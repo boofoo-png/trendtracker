@@ -1,0 +1,53 @@
+.c-template {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.c-template h1 {
+    color: white;
+    font-size: 28px;
+    margin-bottom: 20px;
+}
+
+.c-template__panel {
+    background-color: #edf1e4;
+    color: #00515d;
+    padding: 20px;
+    border-radius: 20px;
+}
+
+.c-template__panel h2 {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.c-template__row {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 15px;
+    margin-top: 15px;
+    background-color: #fafbf7;
+    border-radius: 12px;
+}
+
+.c-template__row h3 {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 0 0 5px;
+}
+
+.c-template__row p {
+    font-size: 14px;
+    margin: 0;
+}
+
+@media (min-width: 768px) {
+    .c-template__row {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+}
