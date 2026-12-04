@@ -26,9 +26,6 @@ export default function Tabs({ tabs = [], logo, heading, title }) {
           <button
             key={tab.label}
             type="button"
-            role="tab"
-            // screen reader will know if it's true or false
-            aria-selected={tab.label === activeLabel}
             className={tab.label === activeLabel ? `${styles.tab} ${styles.active}` : styles.tab}
             onClick={() => setActiveLabel(tab.label)}
           >
