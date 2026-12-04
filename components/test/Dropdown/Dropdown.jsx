@@ -1,46 +1,55 @@
-"use client";
-// Dropdown: a button that opens a list of options.
-//
-// Usage:
-//   <Dropdown
-//     label="Platform"
-//     options={["Instagram", "TikTok", "LinkedIn"]}
-//     onSelect={(value) => console.log(value)}
-//   />
+"use client"; //dropdown uses clicking and useState, it needs this, without = error
 
-import { useState } from "react";
-import styles from "./Dropdown.module.css";
+import { useState } from "react"; //dropdown needs to remember if its open or closed
+import styles from "./Dropdown.module.css"; //css
 
-export default function Dropdown({ label, options = [], onSelect }) {
+//label and options are props passed from page.js
+//if page.js doesn't send options, use empty list []
+export default function Dropdown({ label, options = [] }) {
+    //useState is false so menu is hidden
+    //open - tells us whether the dropdown is open/closed
+    //setOpen - allows us to change the value of open
+    //false: dropdown starts off closed cause its false
     const [open, setOpen] = useState(false);
-    const [selected, setSelected] = useState(null);
 
-    function choose(option) {
+    //closes the menu when you click an option
+    function choose() {
+        //since its false, it closes the dropdown menu
         setOpen(false);
-        // TODO: save the choice, close the menu, call onSelect
     }
 
+    //shows everything below
     return (
+        //container holds the entire dropdown
         <div className={styles.dropdown}>
+            {/*button that opens/closes the dropdown */}
             <button
                 type='button'
                 className={styles.dropdown__button}
-                onClick={() => setOpen(!open)}
-
-                // TODO: toggle `open` on click
-            >
-                {selected ?? label}
+                //clicking the button changes open to its opposite
+                //false becomes true, true becomes false
+                onClick={() => setOpen(!open)}>
+                {/*shows the label we passed from page.js */}
+                {label}
             </button>
 
-            {/* TODO: only render the menu when `open` is true */}
+            {/*if open is true, show the menu
+            if open is false, dont show menu */}
             {open && (
+                //creates a list for the dropdown options
                 <ul className={styles.dropdown__menu}>
+                    {/*goes thru every item in the options array
+                    creates a list item for each option*/}
                     {options.map((option) => (
+                        //key helps react identify each item
                         <li key={option}>
+                            {/*creates a button for each option */}
                             <button
                                 type='button'
                                 className={styles.dropdown__option}
-                                onClick={() => choose(option)}>
+                                //runs the choose function when clicked
+                                onClick={choose}>
+                                {/* Shows the text of each option */}
                                 {option}
                             </button>
                         </li>

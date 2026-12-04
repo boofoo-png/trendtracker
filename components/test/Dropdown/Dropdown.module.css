@@ -1,37 +1,29 @@
 .dropdown {
-    /* TODO: position: relative so the menu can sit under the trigger */
     position: relative;
 }
 
 .dropdown__button {
-    padding: 1rem 1.25rem;
-    border: 1px solid white;
+    padding: 1rem 1.25rem; /* space inside the button */
+    border: 1px solid #f6f8ed;
     border-radius: 30px;
-    background: #03525e;
-    color: white;
+    background: transparent;
+    color: #f6f8ed;
     cursor: pointer;
 }
 
 .dropdown__menu {
-    /* TODO: position: absolute; top: 100%; remove list bullets; shadow; z-index */
     position: absolute;
     top: 100%;
     right: 0;
-    z-index: 10;
     width: 200px;
-    max-width: 90vw;
     padding: 0;
-    list-style: none;
     background: #f6f8ed;
     border-radius: 12px;
 }
 
 .dropdown__option {
-    /* TODO: full-width button, left-aligned text, hover state */
     width: 100%;
-    text-align: left;
     border: none;
-    background: none;
     padding: 12px;
     color: #03525e;
 }
