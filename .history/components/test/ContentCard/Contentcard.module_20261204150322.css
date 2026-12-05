@@ -1,0 +1,60 @@
+.content-card {
+    width: 100%;
+    max-width: 420px;
+    border: 1px solid white;
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.content-card__header {
+    background-color: #03525e;
+    color: white;
+    padding: 24px;
+    min-height: 160px;
+}
+
+.content-card__type {
+    font-size: 16px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+}
+
+.content-card__content {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.content-card__body {
+    background-color: #f6f8ed;
+    padding: 20px;
+}
+
+.content-card__info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+}
+
+.content-card__trend {
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.content-card__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+}
+
+.content-card__button {
+    font-weight: 600;
+    padding: 8px;
+    cursor: pointer;
+}
+
+.content-card__button:hover {
+    text-decoration: underline;
+}
